@@ -1,0 +1,163 @@
+---
+title: Set up a weekly report
+description: Email your team a summary of the full reporting week, choose which days your week runs, and pick the send time, comparison, and recipients.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+The weekly report is an email that sums up your whole reporting week and
+compares it against an earlier week. It sends the morning after your week ends.
+Use it when your team reviews performance week by week, or when your trading
+week doesn't start on Monday.
+
+Each recipient's weekly report uses the sections, metrics, and breakdowns they
+set for their own report on the **Your report** tab. Each figure covers seven
+days instead of one. To change what appears in it, edit the **Your report** tab. See
+[Configure and schedule daily reports](/daily-reports/configure-and-schedule-daily-reports/).
+
+## Prerequisites
+
+- The **Owner** or **Admin** role. Other roles see the weekly report settings in
+  read-only mode, with a count of recipients in place of the list.
+- At least one team member to add as a recipient. Members are managed on the
+  **Team** settings page.
+- Each recipient's own **Receive this report** switch on the **Your report** tab
+  turned on. The weekly report skips anyone who has turned it off or opted out.
+
+## Choose your reporting week
+
+Your *reporting week* sets which seven days count as one week. It applies to the
+whole workspace:
+
+- The weekly report covers that week.
+- Weekly charts, such as on metric pages and in the Acquisition explorer, group
+  days into the same weeks.
+
+The default is **Monday to Sunday**. You can pick any of the seven weeks, such as
+**Sunday to Saturday** for a retail week. The weekly report sends on the day
+after the week ends, so a Monday to Sunday week sends on Monday.
+
+You can set the reporting week in either of two places:
+
+- **Settings** → **Preferences**, in the **Reporting week** section. Select a
+  week from the **Week runs** dropdown. The change saves as soon as you select
+  it, and a confirmation such as *Weeks now run Sunday to Saturday* appears.
+- The **Reporting week** dropdown on the weekly report form. This change saves
+  when you select **Save** on the form.
+
+<Aside type="caution">
+	Changing the reporting week regroups every weekly chart in the workspace,
+	not only the report. Charts that showed one set of weeks show the new ones
+	when they reload.
+</Aside>
+
+## Turn on the weekly report
+
+<Steps>
+
+1. In Consequential, open **Settings** and select **Reports**.
+2. Select the **Delivery** tab, then the **Weekly report** tab.
+3. Turn on **Weekly report enabled**. Nothing sends while this switch is off.
+4. Check the **Reporting week**. The note under it shows the days your weeks run
+   and the day the report sends.
+5. Set the **Send time** in 24-hour `HH:MM` format.
+6. Choose a **Comparison**. See
+   [Choose a comparison](#choose-a-comparison).
+7. Under **Recipients**, add the members who should receive the report. You can
+   add up to 50.
+8. Select **Save**. A *Weekly report settings saved* confirmation appears.
+
+</Steps>
+
+The weekly report has its own switch, send time, comparison, and recipients.
+It doesn't depend on the **Daily report enabled** switch on the **Daily report**
+tab, so you can send a weekly report, a daily report, or both.
+
+### Weekly report options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Weekly report enabled** | The workspace switch for the weekly report. | Off |
+| **Reporting week** | The seven days that make up one week, workspace-wide. | Monday to Sunday |
+| **Send time** | The time the report sends on the day after the week ends, in your workspace's base timezone. | `08:00` |
+| **Comparison** | The earlier week each week is measured against. | Week over Week |
+| **Recipients** | The workspace members who receive the report, up to 50. | None |
+
+<Aside type="note">
+	The weekly report sends by email. Removed or opted-out members are dropped
+	automatically at send time.
+</Aside>
+
+## Choose a comparison
+
+Each weekly report adds up the full seven days of the week and compares that
+total against the total for one earlier week. There's no **Day over Day**
+option for a weekly report.
+
+| Comparison | Earlier week |
+| --- | --- |
+| **Week over Week** | The seven days before your week. The default. |
+| **Year over Year** | The seven days ending 365 days before your week ends. |
+| **Year over Year (Retail)** | The matching week one year earlier on the NRF 4-5-4 retail calendar, so each day lines up with the same weekday. |
+
+<Aside type="tip">
+	If your sales swing with the day of the week, **Year over Year (Retail)**
+	compares like-for-like weekdays across years. **Year over Year** compares
+	calendar dates, so the earlier week usually starts on a different weekday.
+</Aside>
+
+## When the report arrives
+
+On the day after your week ends, the report sends once the send time has
+passed in your workspace's base timezone. If your data hasn't finished
+refreshing, the report waits for it, so it can arrive later than the send time.
+To change the base timezone, see
+[Set your workspace timezone and currency](/account-management/set-workspace-timezone-and-currency/).
+
+The email subject reads **Weekly Report**, followed by your workspace name and
+the week's dates. Inside, the header reads **Weekly Metrics Report** with the
+week it covers.
+
+## Change the settings from an AI assistant
+
+If you've connected an AI assistant to Consequential, you can ask it to read or
+change your reporting week and weekly report settings. For example:
+
+> Set our reporting week to Sunday to Saturday and send the weekly report at 07:30.
+
+The same role rules apply: only an **Owner** or **Admin** can change these
+settings. See
+[Connect your AI assistant to Consequential Analytics](/academy/mcp-guide/connect-your-ai-assistant-to-consequential-analytics/).
+
+## Verify your setup
+
+<Steps>
+
+1. Return to **Settings** → **Reports** → **Delivery** → **Weekly report**.
+2. Confirm **Weekly report enabled** is on and the recipients list is correct.
+3. Read the note under **Reporting week** to confirm the days your week runs and
+   the day the report sends.
+
+</Steps>
+
+To preview the layout and wording before the first weekly report arrives, use
+**Email me a sample** on the **Test** step of the **Your report** tab. The
+sample uses mock numbers and the daily layout.
+
+## Troubleshooting
+
+| Problem | Cause and resolution |
+| --- | --- |
+| The weekly report settings are read-only | Only **Owner** and **Admin** roles can change them. Ask an owner or admin. |
+| No weekly report arrives | Confirm **Weekly report enabled** is on, that you're a recipient, and that your own **Receive this report** switch on the **Your report** tab is on. |
+| The report arrives on an unexpected day | It sends the day after the reporting week ends. Check the **Reporting week** setting. |
+| The report arrives later than the send time | The send time uses the workspace's base timezone, and the report waits for your data to finish refreshing. |
+| Weekly charts start on a different day than expected | Weekly charts follow the workspace's reporting week. Change it in **Settings** → **Preferences**. |
+| **Day over Day** isn't in the **Comparison** list | A weekly report compares whole weeks, so it offers only **Week over Week**, **Year over Year**, and **Year over Year (Retail)**. |
+
+## Related
+
+- [Configure and schedule daily reports](/daily-reports/configure-and-schedule-daily-reports/) — build the report layout that both the daily and weekly reports use.
+- [Customize what your report measures](/daily-reports/customize-what-your-report-measures/) — the pillars, sections, and metrics you can include.
+- [Set your workspace timezone and currency](/account-management/set-workspace-timezone-and-currency/) — the timezone the send time uses.
+- [Explore a metric](/metrics-explorer/explore-a-metric/) — the metric page, where weekly charts follow your reporting week.
