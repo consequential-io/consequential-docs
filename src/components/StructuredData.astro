@@ -6,8 +6,9 @@
  * - The home page describes the docs site (WebSite) and its publisher (Organization), using the
  *   same Organization @id as consequential.io so the two sites form one entity graph.
  * - Every other page is a TechArticle with a BreadcrumbList built from its URL path.
- * - FAQ pages with question headings (`## …?`) also emit FAQPage for those questions, so the
- *   structured data only ever repeats what the page visibly shows.
+ * - FAQ pages with two or more question headings (`## …?`) also emit FAQPage for those
+ *   questions, so the structured data only ever repeats what the page visibly shows. Pages that
+ *   already declare FAQPage in their frontmatter `head` keep theirs and get no second block.
  */
 const route = Astro.locals.starlightRoute;
 const site = (Astro.site ?? new URL('https://docs.consequential.io')).href.replace(/\/$/, '');
@@ -64,19 +65,27 @@ if (route.id === '' || route.id === 'index') {
 	);
 
 	// Question headings on FAQ pages become FAQPage entries; the answer is the text under each one.
-	if (path.startsWith('/faq/')) {
+	// Skip pages that declare their own FAQPage in frontmatter `head`, so a page never carries two.
+	const head = (route.entry.data as { head?: { content?: string }[] }).head ?? [];
+	const hasOwnFaq = head.some((h) => h.content?.includes('FAQPage'));
+	if (path.startsWith('/faq/') && !hasOwnFaq) {
 		const body = (route.entry as { body?: string }).body ?? '';
-		const qa = [...body.matchAll(/^## (.+\?)\s*\n+([\s\S]*?)(?=\n## |$)/gm)]
+		// The answer runs to the next `## ` heading or the end of the body. `(?![\s\S])` is
+		// end of input; a bare `$` under the `m` flag would stop at the end of the first line.
+		const qa = [...body.matchAll(/^## (.+\?)\s*\n+([\s\S]*?)(?=\n## |(?![\s\S]))/gm)]
 			.map(([, q, a]) => ({
 				q: q.trim(),
 				a: a
+					.replace(/!\[[^\]]*\]\([^)]+\)/g, '')
 					.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+					.replace(/<[^>]+>/g, '')
 					.replace(/[*`]/g, '')
 					.replace(/\s+/g, ' ')
 					.trim(),
 			}))
 			.filter(({ a }) => a.length > 0);
-		if (qa.length > 0) {
+		// FAQPage is for collections; a single-question page is not one.
+		if (qa.length >= 2) {
 			graph.push({
 				'@type': 'FAQPage',
 				'@id': `${url}#faq`,
