@@ -1,6 +1,6 @@
 ---
 title: Read an AI trend insight
-description: Understand the AI trend card Consequential opens when a metric moves outside its expected range — the numbers, the chart, and what moved with it.
+description: Read the AI trend card Consequential opens when a metric moves outside its expected range, including its chart, the segments that drove the move, and what moved with it.
 sidebar:
   order: 3
 ---
@@ -44,15 +44,61 @@ When several metrics moved together, the heading reads **AI trend · N metrics m
 
 ## The tabs
 
-**Timeline** charts the metric around the detection date: the actual value, the same weekday a year earlier for comparison, and the expected range as a band. Each fired breach is marked on its own date.
+The insight opens on the **Chart** tab. The other tabs are **Funnel**, **Drivers**, and **Breakdown**. A daily card also has a **Findings** tab, which lists what the card found.
+
+### Chart
+
+**Chart** plots the metric around the detection date: the actual value, the same weekday a year earlier for comparison, and the expected range as a band. Each fired breach is marked on its own date. Select **30d**, **90d**, or **180d** to change how many days the chart shows.
 
 <Aside type="note">
 The band is drawn only on days Consequential has a stored expectation for, and is left open where it doesn't — the gaps are honest, not missing data. A breach marker's own range can differ slightly from the band, because the check that fired it and the stored band come from separate model fits.
 </Aside>
 
-**Funnel** places the metric in its funnel, where the metric belongs to one.
+When the metric has a [target](/metric-targets/set-a-metric-target/), the chart also draws the target line, in the same way as the metric page. Click **Target** in the chart legend to hide or show the line. The tooltip shows each day's target.
 
-**Dimension** breaks the move down by segment. If it reads *"No dimensional drivers yet"*, anomaly detection doesn't send a segment-level breakdown for that metric yet. The tab fills in automatically once it does — there's nothing to configure.
+### Funnel
+
+**Funnel** places the metric in its purchase funnel. If the metric isn't a step of the funnel, the tab says so.
+
+### Drivers
+
+**Drivers** shows which segments drove the move. It opens on **Primary drivers**: one row for each dimension, such as device or channel, with the segment that stands out most in that dimension. The tab lists flagged dimensions first and includes every dimension. A line above the rows names the segment that stands out most for the measure you pick.
+
+The dropdown at the top right sets how segments are ranked. The tab always opens on **Impact**.
+
+| Measure | What it ranks |
+| --- | --- |
+| **Impact** | Each segment's share of the change in the whole metric. |
+| **Lift** | Each segment's share of all the movement in its own dimension, in either direction. |
+| **Volume** | Each segment's own change, whatever its size. |
+
+To explore the drivers:
+
+<Steps>
+
+1. Select a measure from the **By Impact** dropdown.
+2. Click a dimension to see its segments. They're grouped into **Moved with the change** and **Moved against it**, with a bar for each segment and its change against the comparison.
+3. Click a segment with an arrow to go one level deeper. Use the breadcrumb at the top of the tab to go back.
+4. Click **Open in Breakdown** to chart the dimension or segment you're viewing on the **Breakdown** tab.
+
+</Steps>
+
+The numbers are against the insight's comparison: its forecast, last year's pace, or the same day last year. When a dimension's segments overlap, such as a line of business when one order holds products from several, an order counts in each segment it touches. Those rows show their own change only, and a note under the heading says so.
+
+If an insight has no segment breakdown to drill into, **Drivers** shows a table of the segments that stood out instead. If the tab reads **No segment stood out**, no single segment drove the move. When the insight was broken down by segment, the change is spread across segments in line with their size, and the **Breakdown** tab still shows every segment.
+
+### Breakdown
+
+**Breakdown** charts one dimension of the metric day by day, with a table of its segments under the chart. It opens on the dimension **Drivers** lists first, or on the dimension you opened from **Drivers**.
+
+- **Break down by:** select another dimension from the dropdown.
+- **View:** select **Gap to expected** to chart each segment's difference from its forecast. The option reads **Gap to last year** when the insight compares with last year, or when the segments have no forecast for those days. Select **Total** to chart the metric split by segment, or **Share** to chart each segment's share of the metric. **Share** appears only when the segments add up to the whole metric.
+- **Days shown:** select **30d**, **90d**, or **180d**.
+- **Legend:** clear a segment's checkbox to hide its line. When the chart shows one segment on the **Total** or **Gap to expected** view, turn on **Forecast band** to draw that segment's expected range.
+
+The table lists each segment's value and change on the detection date. A segment outside its expected range reads **Above its range** or **Below its range**. Click a segment with an arrow to break it down further, and use the path above the chart to go back.
+
+If the insight has nothing to split by, the tab explains why in place of the chart.
 
 ## What moved with it
 
@@ -62,6 +108,8 @@ The panel beside the chart lists everything that moved at the same time, switcha
 - **By Metric** — other metrics that moved together, which is what makes a multi-metric card worth reading as one story rather than several.
 
 Selecting an entry re-points the numbers and the chart at it, so you can compare members without leaving the page.
+
+On a daily card, the panel is titled **Moved together** instead. It groups the metrics by role: the **Outcome** (the metric the card leads with), the **Driver** metrics that explain it, and **Context**. The metric behind the move is marked **Root cause**. Select a metric to point the chart and the tabs at it.
 
 ## Related
 
