@@ -105,6 +105,7 @@ export default defineConfig({
 					// "How To's" (technical setup/implementation) and "Developers" (API/SDK).
 					label: 'Guides',
 					items: [
+						{ label: 'Opportunities', items: [{ autogenerate: { directory: 'opportunities' } }] },
 						{ label: 'Daily Reports', items: [{ autogenerate: { directory: 'daily-reports' } }] },
 						{ label: 'Acquisition Dashboard', items: [{ autogenerate: { directory: 'acquisition-dashboard' } }] },
 						{ label: 'Explore Metrics', items: [{ autogenerate: { directory: 'metrics-explorer' } }] },
