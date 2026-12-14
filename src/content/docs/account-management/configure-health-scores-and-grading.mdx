@@ -1,95 +1,159 @@
 ---
 title: Configure health scores and grading
-description: Adjust the grade thresholds, performance segments, and health-pillar weights that score your ads, campaigns, and creatives.
+description: Choose which ads are graded, how campaign and ad set grades roll up from their creatives, and how health scores turn into letter grades and performance segments.
 sidebar:
   order: 8
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-Consequential scores every ad, campaign, ad set, and creative in **Analyze → Acquisitions** so you can see what is working at a glance. Each row gets:
+Consequential grades your ads in **Analyze → Acquisition** so you can see what's working at a glance:
 
-- An **overall health score** from 0 to 100.
-- A **letter grade** (A, B, C, or D) derived from that score.
-- A **performance segment**: Winners, BAU (business as usual), or Underperformers.
-- Six **health pillars** that explain *why* a row scored the way it did.
+- Each creative gets an **Overall Health Score** from 0 to 100, built from six health pillars, and is ranked against the other graded creatives in your workspace.
+- The rank sets the creative's **letter grade** (A, B, C, or D) and its **performance segment** (Winners, BAU, or Underperformers).
+- **Campaigns and ad sets take their grade from their creatives.** Their grade is a weighted average of their creatives' health scores, so a campaign that spends most of its budget on C and D creatives can't rank A.
+- Ads that don't meet your grading minimum show **N/A** instead of a grade.
 
-On the **Scores & Grading** settings page you control how all three are calculated. Changes apply to your tenant only and take effect the next time you load an Acquisitions view—no recompute or redeploy.
+On the **Scores & grading** settings page you control each of these steps. Changes apply to your whole workspace.
 
 ## Goal
 
-Adjust the grade thresholds, performance-segment cutoffs, and health-pillar weights to match how your team judges ad performance.
+Set which ads to grade, how campaign and ad set grades roll up, and how health scores turn into grades and segments, so grades match how your team judges ad performance.
 
 ## Prerequisites
 
-- An Owner or Admin role on the tenant. Other roles see the settings page in read-only mode.
-- Acquisition data in your account. Tenants without ad data have nothing to grade.
-
-> **Note**: The default values reproduce Consequential's standard grading. If you never change these settings, your grades and segments stay exactly as they are out of the box.
+- An Owner or Admin role in the workspace. Other roles see the settings page in view-only mode.
+- At least one connected ad platform. Workspaces without ad data have nothing to grade.
 
 ## Configure grading
 
+The page has five sections, in this order: **Grading Baseline**, **Roll-up**, **Health Score Weightage**, **Segments**, and **Grades**. Click a section's header to expand or collapse it.
+
 <Steps>
 
-1. Open Consequential and go to **Settings → Scores & Grading**.
+1. Go to **Settings → Scores & grading**.
 
-2. Set the **Letter grades** cutoffs.
+2. In **Grading Baseline**, choose which ads to grade and compare with each other.
 
-   Each value is a point on the 0–100 overall health score. A row earns the grade whose threshold it meets or exceeds:
+   Select a grading mode:
 
-   | Grade | Earned when the health score is | Default |
-   |-------|---------------------------------|---------|
-   | A     | At or above the A threshold     | 75      |
-   | B     | At or above the B threshold     | 50      |
-   | C     | At or above the C threshold     | 25      |
-   | D     | Below the C threshold           | —       |
+   - **Trailing Window & Filters** (default): ranks each creative against the other graded creatives over a trailing window.
+   - **Dynamic** (legacy): grades each creative against fixed health-score cutoffs instead of a rank.
+   - **Benchmarks** isn't available yet.
 
-   The thresholds must decrease in order: the A threshold must be greater than B, and B must be greater than C. **Save** stays disabled until the values are valid.
+   With **Trailing Window & Filters** selected, set these options:
 
-3. Set the **Performance segments** cutoffs.
+   | Option | What it does | Default |
+   |--------|--------------|---------|
+   | **Trailing window** | The number of days of data each grade uses: 7d, 14d, 21d, 30d, 60d, or 90d. Match it to the conversion window you use in your ad platforms, such as Meta or Google Ads. | 30d |
+   | **Ad statuses included** | The ad statuses that are graded: `ACTIVE`, `PAUSED`, `INACTIVE`, `ARCHIVED`, `DELETED`, `PENDING_REVIEW`, or `ERROR`. Keep at least one. | `ACTIVE` |
+   | **Metric filters** | The grading minimum. Click **Add filter**, then select a metric (Spend, Purchase Value, Impressions, Clicks, CTR, CPM, or Purchases), an operator (`>=`, `>`, `<=`, or `<`), and a value. You can add up to 10 filters. Money values use your workspace's currency. Purchase Value applies only to click attribution models. | None |
 
-   Segments rank each row against its peers by overall health score:
+   An ad must pass every filter to be graded. An ad that fails any filter shows **N/A** and is left out of its campaign's and ad set's roll-up.
 
-   | Segment        | Definition                        | Default |
-   |----------------|-----------------------------------|---------|
-   | Winners        | Top *N*% of rows                  | Top 20% |
-   | BAU            | Everything between the two cutoffs | 60%     |
-   | Underperformers | Bottom *N*% of rows              | Bottom 20% |
+   At the bottom of the section, **Effective peer count** shows how many ads the last computed grades were ranked against, and **Last computed** shows when that was. Both reflect your last saved settings.
 
-   Set **Winners (top %)** and **Underperformers (bottom %)**. BAU is the remainder, so the two values together cannot exceed 100.
+3. In **Roll-up**, set how campaign and ad set grades come from their creatives.
 
-4. Set the **Health weightage**.
+   | Setting | Options | Default |
+   |---------|---------|---------|
+   | **Roll-up weight** | How much each creative counts toward its campaign's and ad set's grade: **Revenue**, **Spend**, **Clicks**, or **Impressions**. | Revenue |
+   | **Coverage floor** | How much of a campaign or ad set its graded creatives must cover before they decide its grade, from 0% to 100% in steps of 5%. | 50% |
+   | **Paused creatives** | **Leave them out** counts only creatives that spent in the recent window shown on the page (7 days by default). **Count them** includes paused creatives with their score for the whole grading window, so past winners can keep a campaign's grade up after they stop. | Leave them out |
 
-   The overall health score is a weighted blend of six pillars. Enter a weight from 0 to 100 for each:
+   With the **Revenue** weight, revenue is the revenue Consequential attributes to each creative under **Last click** and **First click**, and the platform's own revenue under **Platform reported**. Creatives with no revenue don't count toward their campaign or ad set.
 
-   | Pillar  | What it measures                          | Default weight |
-   |---------|-------------------------------------------|----------------|
-   | Signals | Strength of the conversion and event signal | 15           |
-   | Reach   | Audience reach and impressions            | 10             |
-   | Click   | Click-through performance                 | 15             |
-   | Convert | Conversion rate, ROAS, and cost efficiency | 30            |
-   | Hook    | Early video retention (video creatives)   | 15             |
-   | Watch   | Sustained video retention (video creatives) | 15           |
+   The coverage floor works two ways:
 
-   Weights are normalized by their sum, so only the proportions matter—`30/20/10/10/10/10` and `3/2/1/1/1/1` produce the same score. At least one weight must be greater than 0.
+   - If attribution reaches less than the floor's share of a campaign's or ad set's revenue at the ad level, the campaign or ad set keeps the grade from its own numbers instead of a rolled-up grade.
+   - If its graded creatives carry less than the floor's share of its weight, its grade is C at most.
 
-   > **Note**: Hook and Watch apply only to video creatives. Consequential scores ad sets on the four non-video pillars—Signals, Reach, Click, and Convert.
+4. In **Health Score Weightage**, set the weight of each health pillar from 0 to 100.
 
-5. Click **Save**.
+   | Pillar | What it measures | Default weight |
+   |--------|------------------|----------------|
+   | Signals | Click-through rate, delivery volume (impressions), and fatigue: whether CTR is holding up against the previous 7 days | 15 |
+   | Reach | Delivery at an efficient price: impressions and CPM. A lower CPM scores higher. | 10 |
+   | Click | Click-through rate (CTR) | 15 |
+   | Convert | Conversion efficiency: conversion rate, ROAS, and CPA. A lower CPA scores higher. | 30 |
+   | Hook | Thumb-stop rate: the share of impressions that become a 3-second video view | 15 |
+   | Watch | Hold rate: ThruPlays as a share of 3-second views | 15 |
+
+   Only the proportions matter: `30/20/10/10/10/10` and `3/2/1/1/1/1` produce the same score. At least one weight must be greater than 0.
+
+   > **Note**: Hook and Watch apply only to video creatives. Ad sets use only Signals, Reach, Click, and Convert.
+
+5. In **Segments**, drag the **Winners** and **BAU** sliders to split graded ads by their health-score rank. **Underperformers** is the rest.
+
+   | Segment | Definition | Default |
+   |---------|------------|---------|
+   | Winners | Top share of graded ads | 20% |
+   | BAU | Middle share of graded ads | 50% |
+   | Underperformers | Bottom share of graded ads | 30% |
+
+6. In **Grades**, set how many graded creatives earn each letter grade.
+
+   With **Trailing Window & Filters**, drag the **A**, **B**, and **C** sliders. Each slider sets the share of graded creatives that earn that grade, from the top of the ranking down. **D** is the rest, and A, B, and C together can't exceed 100%.
+
+   | Grade | Default share | Default meaning |
+   |-------|---------------|-----------------|
+   | A | 20% | Top 20% of graded creatives |
+   | B | 30% | From the top 50% to the top 20% |
+   | C | 20% | From the top 70% to the top 50% |
+   | D | 30% | Bottom 30% |
+
+   With **Dynamic**, enter an **A threshold**, **B threshold**, and **C threshold** instead. Each is a whole number from 0 to 100 on the health score, and A must be greater than B, which must be greater than C. The defaults are 75, 50, and 25. A score below the C threshold earns a D.
+
+7. Click **Save changes**. To undo your edits before saving, click **Discard**.
 
 </Steps>
 
+When you change only the **Roll-up** settings, campaign and ad set grades update within a few seconds. Changes to any other section recompute grades within a few minutes.
+
+## Read grades in Acquisition
+
+Grades appear on the **Campaigns**, **Ad sets**, and **Creatives** views in **Analyze → Acquisition**. Roll-up works under every attribution model: **Last click**, **First click**, and **Platform reported**.
+
+### See how a grade was reached
+
+Hover a grade to see how it was reached:
+
+| Tooltip title | Meaning |
+|---------------|---------|
+| *B* · rolled up from *14 active creatives* | The campaign or ad set grade comes from its creatives. The details show the share of the roll-up weight that sits in graded creatives, and how many paused creatives were left out. A campaign with no creatives of its own rolls up from its ad sets. |
+| *C* · capped | Graded creatives cover less of the campaign or ad set than the coverage floor, so its grade is C at most. |
+| *B* · standalone | The campaign or ad set is graded on its own numbers, for example because attribution doesn't reach enough of its revenue at the ad level. |
+| *A* · creative | A creative's grade, with its percentile among graded creatives. |
+| D · no attributed sales | Under Last click or First click, the creative has no attributed revenue and no attributed orders while other creatives in its campaign do. It counts as a D in its campaign's roll-up. |
+| Ungraded | The row is below the grading minimum, or the campaign or ad set has nothing to roll up from: no graded creatives, or none with any of the roll-up weight (for example, no revenue). |
+
+The **Performance Grades** legend above the table explains each letter with your current settings. Hover a letter in the legend to see the share of creatives that earns it and how roll-up works.
+
+### Show rows graded N/A
+
+Rows graded N/A are hidden by default. To show them, click **N/A (*count*)** in the table toolbar, between the search box and **Columns**. Click it again to hide them. The button appears only when the current filters include rows graded N/A.
+
+### Compare with the previous period
+
+When you compare with a previous period, each grade shows how it moved: **↗ from C** when it went up, **↘ from A** when it went down, or **New** when the row had no grade before.
+
+### Drill into a campaign or ad set
+
+Expand a campaign row to see its ad sets or creatives, or click a campaign or ad set name to open the next level filtered to it. This shows which creatives drive the rolled-up grade.
+
 ## Verify your changes
 
-1. Go to **Analyze → Acquisitions**.
-2. Reload the view.
-3. Confirm the grades, segment counts, and grade distribution reflect your new settings. For example, raising the A threshold from 75 to 85 moves some rows out of grade A on the next load.
+1. Go to **Analyze → Acquisition** and open **Campaigns**.
+2. Reload the page after the grades finish updating.
+3. Hover a campaign's grade. The tooltip names the roll-up weight you chose, for example "graded on 82% of revenue".
+4. Hover a letter in the **Performance Grades** legend and confirm it shows your new grade shares.
 
 ## Reset to defaults
 
-To return to Consequential's standard grading, set each field back to its default value from the earlier tables and click **Save**.
+To return to the standard settings, set each field back to the default listed in the earlier tables and click **Save changes**. Your workspace may have started with different values set during onboarding.
 
 ## Related
 
-- [How to update "My Metrics"](/account-management/update-my-metrics/)
+- [Understand the Acquisition dashboard](/acquisition-dashboard/understand-the-acquisition-dashboard/)
 - [Attribution models](/academy/attribution/attribution-models/)
+- [How to update "My Metrics"](/account-management/update-my-metrics/)
