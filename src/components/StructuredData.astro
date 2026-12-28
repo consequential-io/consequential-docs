@@ -14,7 +14,7 @@
  *   FAQ pages with question headings (`## …?`) also emit FAQPage for those questions, so the
  *   structured data only ever repeats what the page visibly shows.
  *
- * Organization and product facts come from consequential.io (footer, llms.txt, homepage hero).
+ * Organization and product facts come from consequential.io (llms.txt summary, homepage FAQ).
  * Change them only from a source on that site; leave a property out rather than guess it.
  */
 import { getCollection, getEntry } from 'astro:content';
@@ -56,7 +56,8 @@ const siteGraph: Record<string, unknown>[] = [
 		'@type': 'WebApplication',
 		'@id': PRODUCT,
 		name: 'Consequential',
-		description: 'Always-on ROAS agents for e-commerce.',
+		// Homepage FAQ wording. The site judges spend on profit per ad dollar, so do not describe it as ROAS.
+		description: 'Consequential is an AI growth system for ecommerce brands.',
 		url: `${MARKETING}/`,
 		publisher: { '@id': ORG },
 	},
