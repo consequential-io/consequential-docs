@@ -1,11 +1,11 @@
 ---
 title: Use the Hit tracker to find creatives that earn
-description: See which ad formats, angles, and tones produce creatives that beat your CAC target, how much budget the winners absorb, and which combinations to test next.
+description: See which ad formats, angles, and tones produce creatives that beat your CAC, CPC, or ROAS target, how much budget the winners absorb, and which combinations to test next.
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-The **Hit tracker** judges every creative on one question: did it earn? A creative that beats your cost target is a *hit*. The page then groups your creatives by format, angle, tone, or platform, so you can see which kinds of ads produce hits most often and which combinations you have not tested yet.
+The **Hit tracker** judges every creative on one question: did it earn? A creative that beats your target is a *hit*. The page then groups your creatives by format, angle, tone, or platform, so you can see which kinds of ads produce hits most often and which combinations you have not tested yet.
 
 ## Prerequisites
 
@@ -19,10 +19,13 @@ The **Hit tracker** judges every creative on one question: did it earn? A creati
 
 1. In the sidebar, open **Analyze → Acquisition → Hit tracker**.
 2. Pick the date range in the date picker. Every number on the page covers the creatives that ran in that range.
+3. Select the attribution model next to the **Hit tracker** heading: **Last click**, **First click**, or **Platform reported**. The model decides which orders count toward each creative and which cost metric judges it. See [The target](#the-target).
 
 </Steps>
 
-The header shows your target as a badge, for example **NC-CAC ≤ $19**. Hover the info icon next to it to see how the target is calculated.
+Under the heading, a badge shows your target, for example **NC-CAC ≤ $19**. Hover the info icon next to it to see how the target is calculated.
+
+The page keeps the attribution model, the customer type, and the chart choices in the page URL, so a shared link opens the same view.
 
 ## How a creative gets a verdict
 
@@ -33,30 +36,50 @@ A creative gets a verdict only when it has enough evidence. It must pass four ch
 | Spend | The higher of 3 × the target CAC and the **Minimum spend** of 250 | It spent less than the floor. |
 | Conversions | 3 orders | It has fewer attributed orders. |
 | Days live | 7 days | It started fewer days ago. |
-| Goal metric | None | The data has no value for the goal metric. For example, an NC-CAC goal needs new-customer orders. |
+| Goal metric | None | The data has no value for the goal metric. For example, an NC-CAC goal needs new-customer orders, and a CPC goal needs clicks. |
 
-A creative that fails a gate is **Unjudged** (shown as **Not enough data** in the distribution bars). It counts as launched, but it is left out of every rate. A creative that passes all four gates is *judged*: it is either a hit or a miss.
+A creative that fails a gate is **Unjudged**. It counts as launched, but it is left out of every rate. A creative that passes all four gates is *judged*: it is either a hit or a miss.
 
 ### The target
 
-By default, the goal metric is **NC-CAC**, and the target comes from your margin:
+By default, the goal metric is the CAC that your attribution model supports:
+
+| Attribution model | Goal metric | AOV used for the target |
+| --- | --- | --- |
+| **Last click** or **First click** | **NC-CAC**: spend ÷ new-customer orders | First-order AOV: first-order revenue ÷ new-customer orders of the creatives in view |
+| **Platform reported** | **CAC**: spend ÷ all attributed orders | Blended AOV: your account AOV over as many days as the selected range |
+
+The target CAC comes from your margin:
 
 ```text
 AOV × contribution margin = break-even CAC
 break-even CAC − 20% safety margin = target CAC
 ```
 
-For example, with an AOV of $80 and a 30% contribution margin, break-even is $24 and the target CAC is $19.20. A creative is a hit when its NC-CAC is $19.20 or less.
+For example, with an AOV of $80 and a 30% contribution margin, break-even is $24 and the target CAC is $19.20. Under **Last click**, a creative is a hit when its NC-CAC is $19.20 or less.
 
-- **NC-CAC** uses first-order AOV (first-order revenue ÷ new-customer orders). When that is not available, the target uses blended AOV and the info icon says so. Where repeat orders are larger than first orders, that target is looser.
-- **CPA** and **ROAS** use your account AOV over the selected number of days.
+When no first-order AOV is available, the NC-CAC target uses blended AOV and the info icon says so. Where repeat orders are larger than first orders, that target is looser.
+
+You can also judge creatives on CPC or ROAS in the [rules panel](#change-the-rules):
+
+- **CPC** targets the click cost at which the creatives in view reach the target CAC: target CAC × the conversion rate (orders ÷ clicks) of the creatives in view.
 - **ROAS** targets break-even ROAS, 1 ÷ contribution margin. A 30% margin gives a target ROAS of 3.33.
+
+### Customer type
+
+The **All**, **New**, and **Returning** toggle above the table and the grid changes which orders and revenue every number counts. It does not filter creatives, and spend stays the same.
+
+- **All** counts every attributed order.
+- **New** counts only orders from first-time customers. A CAC goal becomes NC-CAC, and the target uses new-customer AOV.
+- **Returning** counts only orders from customers who bought before. A CAC goal becomes RC-CAC, and the target uses returning-customer AOV.
+
+Every creative is judged again under the customer type you pick, so the verdicts can change. **Platform reported** has no customer type, so under that model the page counts all orders whichever option you pick.
 
 ### Hit tiers
 
-A hit is placed in a tier by how much spend it absorbed while it beat the target. Spend is measured as a multiple of the target CAC. A tier tells you how far a winner scaled.
+A hit is placed in a tier by how much spend it absorbed while it beat the target. Spend is measured as a multiple of the target CAC, whatever the goal metric. A tier tells you how far a winner scaled.
 
-| Verdict | Spend absorbed | Points |
+| Tier | Spend absorbed | Points |
 | --- | --- | --- |
 | **Breakout** | 200 × the target CAC or more | 4 |
 | **Core** | 75 × or more | 3 |
@@ -71,9 +94,9 @@ With the $19.20 target from the example, a hit needs $192 of spend to be **Prove
 
 <Steps>
 
-1. Click the gear icon next to the **Hit tracker** heading. The **Hit tracker rules** panel opens.
-2. Select the **Goal metric**: **NC-CAC**, **CPA**, or **ROAS**. Consequential never switches the metric for you. A creative without data for the metric stays unjudged.
-3. Optional: enter a **Target** (or **Target ROAS**). Leave it empty to derive the target from your margin.
+1. Click the gear icon next to the attribution model. The **Hit tracker rules** panel opens.
+2. Select the **Goal metric**: **NC-CAC** (shown as **CAC** under **Platform reported**), **CPC**, or **ROAS**. Consequential never switches the metric for you. A creative without data for the metric stays unjudged.
+3. Optional: enter a **Target** (or **Target ROAS**). Leave it empty to derive the target from your margin. The field shows the derived target while it is empty.
 4. Change **Minimum spend**, **Minimum conversions**, or **Days live** if your account needs different gates.
 5. Click **Save**.
 
@@ -81,23 +104,24 @@ With the $19.20 target from the example, a hit needs $192 of spend to be **Prove
 
 The rules are saved in this browser for this account. Another browser or another person sees the defaults until they save their own rules. Click **Reset** and then **Save** to go back to the defaults.
 
+If you saved an NC-CAC or CPA goal earlier, it now loads as the CAC goal, which follows the attribution model.
+
 The contribution margin shows in the panel, but you change it in your profitability settings, not here.
 
-## Read the headline numbers
+## Read the summary
 
-Under the target, five numbers summarize the selected range:
+Under the target, four numbers summarize the selected range:
 
 | Number | What it means |
 | --- | --- |
 | **Launched** | Every creative that ran, with or without a verdict. |
 | **Judged** | Creatives that passed all four gates. This is the sample size. |
 | **Hits** | Judged creatives that beat the target. |
-| **Hit rate** | Hits ÷ judged. Below 8 judged creatives, it shows with a **~** to mark low confidence. |
-| **Scale index** | Points per judged creative × 100. A score of 100 means one point per judged creative, on average. It is hidden below 8 judged creatives. |
+| **Hit rate** | Hits ÷ judged. Below 8 judged creatives, it shows with a **~** to mark low confidence. Hover it to see the counts. |
 
-When you have Breakout hits, the header also shows **Cost per Breakout** (total spend ÷ Breakout hits) and **Judged per Breakout**.
+Next to them, the card lists how many creatives got each result: **Unjudged**, **Miss**, and each hit tier. Hover a result to see what it means.
 
-Hit rate tells you how often your creatives win. Scale index also rewards winners that absorb a lot of budget, so a group with fewer but bigger winners can rank higher.
+When you have Breakout hits, a line under the numbers also shows **Cost per Breakout** (total spend ÷ Breakout hits) and **Judged per Breakout**. When some hits are **Not available**, the same line counts them.
 
 ## Compare groups of creatives
 
@@ -108,11 +132,23 @@ The **Ranked** view is the default. It puts your creatives into groups and ranks
 1. Select a dimension:
    - **Creative dimension**: **Format** (video, image, or carousel), **Angle**, or **Tone**.
    - **Targeting dimension**: **Platform**.
-2. Read the table. Groups with a scale index rank first, highest first. Groups with fewer than 8 judged creatives show **thin** and rank by hit rate. **Unlabelled** is always last.
-3. Click a column heading to sort by that column. Click again to reverse the order, and a third time to go back to the default rank.
-4. Hover the **Distribution** bar on a row to see how many creatives in the group are unjudged, misses, and each hit tier.
+2. Optional: select **All**, **New**, or **Returning** at the top of the table. See [Customer type](#customer-type).
+3. Read the table. Groups with 8 or more judged creatives rank first, by the points their hits earned per judged creative. Groups with fewer judged creatives rank by hit rate. **Unlabelled** is always last.
+4. Click a column heading to sort by that column. Click again to reverse the order, and a third time to go back to the default rank.
+5. Hover the **Distribution** bar on a row to see how many creatives in the group are unjudged, misses, and each hit tier.
 
 </Steps>
+
+Each row shows these columns:
+
+| Column | What it shows |
+| --- | --- |
+| **Channel** | The platform of the group's highest-spend creative. |
+| **Grade** | The grade of the group's highest-spend creative, from your Scores & grading settings, as the **Creatives** tab shows it. |
+| **Launched** and **Judged** | The group's creatives, and those that passed all four gates. |
+| **Hit rate** | Hits ÷ judged, with **~** below 8 judged creatives. |
+| **Tier** | The best result any creative in the group reached, such as **Core** or **Miss**. Sorting by this column orders groups by their best result, then by their points. |
+| **Distribution** | How the group's creatives split across **Unjudged**, **Miss**, and the hit tiers. |
 
 Hover the info icon next to an angle or tone name to see its definition. The 13 angles include **Problem/Solution**, **Social Proof**, **Offer/Discount**, and **UGC/Testimonial**. The six tones are **Playful**, **Professional**, **Urgent**, **Emotional**, **Educational**, and **Aspirational**.
 
@@ -120,13 +156,27 @@ A dimension is greyed out when it labels fewer than 60% of judged creatives, bec
 
 ### Add columns and export
 
-- Use the columns menu to add optional columns, such as **Spend**, **ROAS**, **NC-CAC** (or **CPA**), **Cost per breakout**, **Hit spend**, **Misses**, and **Miss rate**. **Out of learning** counts judged creatives with 20 or more purchases. It is a flag, not a gate.
+- Use the columns menu to add optional columns, such as **Spend**, **Conversions**, **ROAS**, **NC-CAC** (or **CAC**), **CPC**, **Cost per breakout**, **Hit spend**, **Misses**, and **Miss rate**. **Hits** shows by default. **Out of learning** counts judged creatives with 20 or more purchases. It is a flag, not a gate.
+- Under **New** or **Returning**, the order, ROAS, and CAC columns follow the customer type, for example **NC Orders**, **NC ROAS**, and **NC-CAC**.
 - Use the search box to filter the groups by name.
 - Click the download button to export the table as a CSV file. The export includes every available column.
 
 ### Spend vs ROAS chart
 
-Under the table, the **Spend vs ROAS** chart shows one bubble per creative that spent at least the spend floor. The color is the verdict, and the bubble size is the creative's score. A large red bubble is a well-made ad that did not earn. Clear a verdict's checkbox under the chart to hide its bubbles.
+Under the table, the **Spend vs ROAS** card plots one bubble per creative that spent at least the spend floor. The color is the tier, and the bubble size is the creative's craft score. A large red bubble is a well-made ad that did not earn. Hover a bubble to see its spend, ROAS, and tier. Hover the info icon next to the card title to see the spend floor.
+
+The ROAS on the chart follows the attribution model and the customer type, and the card title names it:
+
+- **Spend vs NC ROAS**: **Last click** or **First click** with **All**. ROAS uses first-order revenue.
+- **Spend vs Platform ROAS**: **Platform reported**.
+- **Spend vs NC ROAS** or **Spend vs RC ROAS**: **New** or **Returning**.
+
+Use the toggles at the top of the card to change how it reads:
+
+- **Absolute** or **Log**: **Absolute** uses linear axes, and creatives with a ROAS far above the rest sit on the top edge. **Log** puts both axes on a log scale, so every creative fits. A log axis cannot draw a creative with no revenue, so the info icon counts those creatives.
+- **Chart** or **Table**: **Table** lists the same creatives in one section per tier, with the number of creatives and their total spend on each section. All sections start closed. Open a section to see each creative's name, campaign ID, spend, and ROAS. Each section sorts and pages on its own.
+
+Clear a tier's checkbox under the card to hide that tier from the chart and the table.
 
 ## Find combinations to test next
 
@@ -138,7 +188,7 @@ Under the table, the **Spend vs ROAS** chart shows one bubble per creative that 
 
 </Steps>
 
-Each cell shows the hit rate of the creatives with that pair. A dashed **untested** cell means no creative ran with that pair. A cell marked **⚠** was starved of impressions: the platform delivered it less than half of an even share, so its hit rate is not a real test. The last column and row show totals, and the column totals include the cost per purchase (**CPP**).
+Each cell shows the hit rate of the creatives with that pair. A dashed **untested** cell means no creative ran with that pair. A cell marked **⚠** was starved of impressions: the platform delivered it less than half of an even share, so its hit rate is not a real test. The last column and row show totals, and the column totals include the cost per click (**CPC**).
 
 Under the grid, **Cheapest next tests** lists up to six untested pairs. Each pair uses a row that already produces hits, in a column it never ran in. These are the cheapest tests because the angle or tone has already shown it can earn.
 
@@ -148,11 +198,13 @@ Under the grid, **Cheapest next tests** lists up to six untested pairs. Each pai
 
 | Problem | Cause and resolution |
 | --- | --- |
-| Hit rate shows **~** and the scale index shows **thin** | Fewer than 8 creatives are judged. Select a longer date range, or lower the gates in the rules panel. |
+| Hit rate shows **~** | Fewer than 8 creatives are judged. Select a longer date range, or lower the gates in the rules panel. |
 | Almost every creative is **Unjudged** | The gates are too strict for your account. The spend floor is the higher of 3 × the target CAC and **Minimum spend**. Select a longer date range, or lower **Minimum spend** or **Minimum conversions** in the rules panel. |
 | The info icon says the contribution margin is the 30% default | No margin is set in your profitability settings. Set it to get a target that matches your costs. |
 | **Angle** and **Tone** are greyed out | Fewer than 60% of judged creatives have labels. Labels exist for Meta ads only. New ad copy gets a label after the next daily data refresh. |
-| **New** or **Returning** shows no creatives | Creatives do not carry new or returning intent yet. Select **All**. |
+| **New** or **Returning** changes nothing | The attribution model is **Platform reported**, which has no customer type. Select **Last click** or **First click**. |
+| The verdicts changed after you switched the attribution model | Each model counts different orders and uses its own CAC: NC-CAC for **Last click** and **First click**, CAC for **Platform reported**. Compare creatives under one model. |
+| The **Log** chart has fewer bubbles than **Absolute** | Creatives with no revenue have a ROAS of 0, which a log axis cannot draw. Hover the info icon next to the card title to see how many. |
 
 ## Related
 
